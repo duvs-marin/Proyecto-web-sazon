@@ -5,6 +5,9 @@ export function useMarcas() {
   const [marcas, setMarcas] = useState([])
   const [cargandoMarcas, setCargandoMarcas] = useState(true)
   const [errorMarcas, setErrorMarcas] = useState(null)
+  // ===== G1-MAR · Marca · inicio (HU 1.2 crear) =====
+  const [creandoMarca, setCreandoMarca] = useState(false)
+  // ===== G1-MAR · Marca · fin (HU 1.2 crear) =====
 
   useEffect(() => {
     let activo = true
@@ -35,9 +38,28 @@ export function useMarcas() {
     }
   }, [])
 
+  // ===== G1-MAR · Marca · inicio (HU 1.2 crear) =====
+  async function crearMarca(nuevaMarca) {
+    setCreandoMarca(true)
+    try {
+      const creada = await marcaService.crearMarca(nuevaMarca)
+      setMarcas((actuales) => [...actuales, creada])
+      return creada
+    } finally {
+      setCreandoMarca(false)
+    }
+  }
+
+  const siguienteIdMarca =
+    marcas.reduce((max, m) => Math.max(max, Number(m.idMarca) || 0), 0) + 1
+  // ===== G1-MAR · Marca · fin (HU 1.2 crear) =====
+
   return {
     marcas,
     cargandoMarcas,
     errorMarcas,
+    crearMarca,
+    creandoMarca,
+    siguienteIdMarca,
   }
 }

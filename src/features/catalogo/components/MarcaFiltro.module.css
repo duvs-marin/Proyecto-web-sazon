@@ -67,3 +67,34 @@
   font-weight: 600;
   margin: 0.5rem 0;
 }
+
+/* ===== G1-MAR · Marca · inicio (botón agregar) ===== */
+.btnAgregarPill {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btnAgregarPill:hover {
+  background-color: var(--color-primary-light);
+}
+
+.btnAgregarPillActivo {
+  background-color: transparent;
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.btnAgregarPillActivo:hover {
+  background-color: transparent;
+}
+
+.contenedorFormulario {
+  margin-top: 1rem;
+}
+/* ===== G1-MAR · Marca · fin (botón agregar) ===== */

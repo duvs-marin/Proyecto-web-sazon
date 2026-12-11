@@ -6,9 +6,9 @@ import PresentacionEditarForm from '@/features/catalogo/components/PresentacionE
 import { usePresentaciones } from '@/features/catalogo/hooks/usePresentaciones'
 // ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · fin (imports) =====
 import ProductCard from '@/features/catalogo/components/ProductCard'
-// ===== G1-PRO · Crear Producto · inicio (imports) =====
+// ===== G1-PRO · CRUD Producto · inicio (imports) =====
 import ProductForm from '@/features/catalogo/components/ProductForm'
-// ===== G1-PRO · Crear Producto · fin (imports) =====
+// ===== G1-PRO · CRUD Producto · fin (imports) =====
 import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
 // ===== G1-CAT · Categorías · inicio (imports) =====
 import CategoriaList from '@/features/catalogo/components/CategoriaList'
@@ -29,9 +29,29 @@ const normalizarTexto = (texto = '') =>
     .trim()
 
 function CatalogoPage() {
-  // ===== G1-PRO · Crear Producto · inicio (estado) =====
-  const { productos = [], isLoading, error, agregarProducto } = useCatalogo()
-  // ===== G1-PRO · Crear Producto · fin (estado) =====
+  // ===== G1-PRO · CRUD Producto · inicio (estado) =====
+  const {
+    productos = [],
+    isLoading,
+    error,
+    agregarProducto,
+    editarProducto,
+    borrarProducto,
+  } = useCatalogo()
+  const [productoEditando, setProductoEditando] = useState(null)
+
+  const handleSeleccionarParaEditar = (producto) => {
+    setProductoEditando(producto)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleEliminarProducto = async (id) => {
+    await borrarProducto(id)
+    if (productoEditando && String(productoEditando.id) === String(id)) {
+      setProductoEditando(null)
+    }
+  }
+  // ===== G1-PRO · CRUD Producto · fin (estado) =====
   const { terminoBusqueda = '' } = useSearch()
   const termino = normalizarTexto(terminoBusqueda)
 
@@ -39,29 +59,9 @@ function CatalogoPage() {
   const {
     categorias,
     isLoading: isLoadingCategorias,
-    isCreating: isCreatingCategoria,
     error: errorCategorias,
     isEmpty: isEmptyCategorias,
-    categoriaSeleccionadaId,
-    categoriaDetalle,
-    isLoadingDetalle: isLoadingDetalleCategoria,
-    errorDetalle: errorDetalleCategoria,
-    crearCategoria,
-    consultarCategoriaPorId,
-    limpiarDetalle: limpiarDetalleCategoria,
   } = useCategorias()
-
-  const siguienteIdCategoria =
-    categorias.reduce(
-      (maxId, cat) => Math.max(maxId, Number(cat.idCategoria) || 0),
-      0
-    ) + 1
-
-  const categoriaActual =
-    categoriaDetalle ||
-    (categorias || []).find(
-      (c) => Number(c.idCategoria) === Number(categoriaSeleccionadaId)
-    )
   // ===== G1-CAT · Categorías · fin (estado) =====
 
   // ===== G1-MAR · Marca · inicio (estado) =====
@@ -100,33 +100,7 @@ function CatalogoPage() {
   const [mostrarFormPresentacion, setMostrarFormPresentacion] = useState(false)
   // ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · fin (estado) =====
 
-  // ===== G1-CAT · Categorías · inicio (filtro) =====
-  const productosPorCategoria =
-    categoriaSeleccionadaId === null
-      ? productosPorMarca
-      : productosPorMarca.filter((p) => {
-          const coincidePorId =
-            p.idCategoria !== undefined &&
-            p.idCategoria !== null &&
-            Number(p.idCategoria) === Number(categoriaSeleccionadaId)
-
-          const nombreCategoriaProducto = normalizarTexto(
-            p.categoria ?? p.nombreCategoria ?? ''
-          )
-          const nombreCategoriaSeleccionada = normalizarTexto(
-            categoriaActual?.nombreCategoria ?? ''
-          )
-
-          const coincidePorNombre =
-            Boolean(nombreCategoriaProducto) &&
-            Boolean(nombreCategoriaSeleccionada) &&
-            nombreCategoriaProducto === nombreCategoriaSeleccionada
-
-          return coincidePorId || coincidePorNombre
-        })
-  // ===== G1-CAT · Categorías · fin (filtro) =====
-
-  const productosFiltrados = productosPorCategoria.filter((producto) => {
+  const productosFiltrados = productosPorMarca.filter((producto) => {
     if (!termino) return true
 
     const coincideNombre = normalizarTexto(producto.nombre).includes(termino)
@@ -152,9 +126,7 @@ function CatalogoPage() {
 
   const sinResultadosDeBusqueda = Boolean(termino) && productosFiltrados.length === 0
   const sinResultadosPorMarca =
-    !termino &&
-    (marcaSeleccionada !== null || categoriaSeleccionadaId !== null) &&
-    productosFiltrados.length === 0
+    !termino && marcaSeleccionada !== null && productosFiltrados.length === 0
   const catalogoVacio = !termino && (!productos || productos.length === 0)
 
   return (
@@ -166,13 +138,16 @@ function CatalogoPage() {
         </p>
       </header>
 
-      {/* ===== G1-PRO · Crear Producto · inicio (vista) ===== */}
+      {/* ===== G1-PRO · CRUD Producto · inicio (vista) ===== */}
       <ProductForm
         marcas={marcas}
         categorias={categorias}
         onCrearProducto={agregarProducto}
+        productoAEditar={productoEditando}
+        onActualizarProducto={editarProducto}
+        onCancelarEdicion={() => setProductoEditando(null)}
       />
-      {/* ===== G1-PRO · Crear Producto · fin (vista) ===== */}
+      {/* ===== G1-PRO · CRUD Producto · fin (vista) ===== */}
 
       <div className={styles.filtrosSuperioresGrid}>
         {/* ===== G1-MAR · Marca · inicio (vista) ===== */}
@@ -191,15 +166,6 @@ function CatalogoPage() {
           isLoading={isLoadingCategorias}
           error={errorCategorias}
           isEmpty={isEmptyCategorias}
-          onCrearCategoria={crearCategoria}
-          siguienteId={siguienteIdCategoria}
-          isCreating={isCreatingCategoria}
-          categoriaSeleccionadaId={categoriaSeleccionadaId}
-          categoriaDetalle={categoriaDetalle}
-          isLoadingDetalle={isLoadingDetalleCategoria}
-          errorDetalle={errorDetalleCategoria}
-          onSeleccionarCategoria={consultarCategoriaPorId}
-          onCerrarDetalle={limpiarDetalleCategoria}
         />
         {/* ===== G1-CAT · Categorías · fin (vista) ===== */}
       </div>
@@ -224,7 +190,7 @@ function CatalogoPage() {
 
       {!isLoading && !error && sinResultadosPorMarca ? (
         <article className={styles.statusCard} role="status">
-          No hay productos para los filtros seleccionados.
+          No hay productos para la marca seleccionada.
         </article>
       ) : null}
 
@@ -244,6 +210,8 @@ function CatalogoPage() {
               marca={producto.marca}
               categoria={producto.categoria}
               imagen={producto.imagen}
+              onEditar={() => handleSeleccionarParaEditar(producto)}
+              onEliminar={handleEliminarProducto}
             />
           ))}
         </div>
@@ -278,7 +246,7 @@ function CatalogoPage() {
         error={errorPresentaciones}
         isEmpty={isEmptyPresentaciones}
         onEditarPresentacion={(item) => setPresentacionEnEdicion(item)}
-        presentacionEditandoId={presentacionEnEdicion?.id ?? null }
+        presentacionEditandoId={presentacionEnEdicion?.id ?? null}
       />
       {/* ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · fin (vista) ===== */}
     </section>

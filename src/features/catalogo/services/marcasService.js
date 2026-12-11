@@ -78,9 +78,13 @@ export const marcaService = {
     if (!marcaEncontrada) {
       return []
     }
+    // Comparación por id si el producto lo trae; si no, por nombre ignorando tildes y mayúsculas (NFD)
     const objetivo = normalizarBusquedaNFD(marcaEncontrada.nombreMarca)
-    return lista.filter(
-      (producto) => normalizarBusquedaNFD(producto.marca) === objetivo
-    )
+    return lista.filter((producto) => {
+      if (producto.idMarca !== undefined && producto.idMarca !== null) {
+        return Number(producto.idMarca) === Number(idMarca)
+      }
+      return normalizarBusquedaNFD(producto.marca) === objetivo
+    })
   },
 }

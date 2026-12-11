@@ -1,0 +1,94 @@
+/* ===== G1-MAR · Marca · inicio ===== */
+.formulario {
+  border-top: 1px solid var(--color-bg-secondary);
+  padding-top: 1rem;
+}
+
+.grupo {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.leyenda {
+  color: var(--color-green-night);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.etiqueta {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.entrada {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--color-text);
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-bg-secondary);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+}
+
+.entrada:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.alertaError {
+  color: var(--color-danger);
+  font-weight: 600;
+  margin: 0;
+}
+
+.alertaExito {
+  color: var(--color-primary);
+  font-weight: 600;
+  margin: 0;
+}
+
+.boton {
+  justify-self: start;
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  padding: 0.55rem 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.boton:hover {
+  background-color: var(--color-primary-light);
+}
+
+.grupo:disabled .boton {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (min-width: 768px) {
+  .grupo {
+    grid-template-columns: 1fr 2fr;
+    align-items: end;
+  }
+
+  .leyenda,
+  .alertaError,
+  .alertaExito,
+  .boton {
+    grid-column: 1 / -1;
+  }
+}
+/* ===== G1-MAR · Marca · fin ===== */

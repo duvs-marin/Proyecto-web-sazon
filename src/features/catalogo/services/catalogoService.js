@@ -114,6 +114,55 @@ export const catalogoService = {
     return payload
   },
 
+  async actualizarProducto(id, datosActualizados) {
+    const actual = productosLocales.find((p) => String(p.id) === String(id)) || {}
+
+    const payload = {
+      ...actual,
+      id: actual.id ?? id,
+      nombre: String(datosActualizados.nombre || '').trim(),
+      idMarca: Number(datosActualizados.idMarca),
+      marca: String(datosActualizados.marca || '').trim(),
+      idCategoria: Number(datosActualizados.idCategoria),
+      categoria: String(datosActualizados.categoria || '').trim(),
+      presentacionGramos: Number(datosActualizados.presentacionGramos),
+      descripcion: String(datosActualizados.descripcion || '').trim(),
+      imagen:
+        String(datosActualizados.imagen || '').trim() ||
+        actual.imagen ||
+        'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80',
+      disponible: Boolean(datosActualizados.disponible ?? actual.disponible ?? true),
+    }
+
+    try {
+      const response = await axiosClient.put(`/catalogo/${id}`, payload)
+      if (response.data && response.data.id) {
+        productosLocales = productosLocales.map((p) =>
+          String(p.id) === String(id) ? response.data : p,
+        )
+        return response.data
+      }
+    } catch (error) {
+      console.warn(`Actualizando producto ${id} en catálogo local:`, error.message)
+    }
+
+    productosLocales = productosLocales.map((p) =>
+      String(p.id) === String(id) ? payload : p,
+    )
+    return payload
+  },
+
+  async eliminarProducto(id) {
+    try {
+      await axiosClient.delete(`/catalogo/${id}`)
+    } catch (error) {
+      console.warn(`Eliminando producto ${id} en catálogo local:`, error.message)
+    }
+
+    productosLocales = productosLocales.filter((p) => String(p.id) !== String(id))
+    return true
+  },
+
   async listarRecetasPorProducto(productoId) {
     try {
       const response = await axiosClient.get('/recetario', {
