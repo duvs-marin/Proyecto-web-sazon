@@ -13,6 +13,11 @@ import { useCategorias } from '@/features/catalogo/hooks/useCategorias'
 import MarcaFiltro from '@/features/catalogo/components/MarcaFiltro'
 import { useMarcas } from '@/features/catalogo/hooks/useMarcas'
 // ===== G1-MAR · Marca · fin (imports) =====
+// ===== G1-PRE · Presentaciones · inicio (imports) =====
+import PresentacionForm from '@/features/catalogo/components/PresentacionForm'
+import PresentacionEditarForm from '@/features/catalogo/components/PresentacionEditarForm'
+import { usePresentaciones } from '@/features/catalogo/hooks/usePresentaciones'
+// ===== G1-PRE · Presentaciones · fin (imports) =====
 import styles from './CatalogoPage.module.css'
 import { useSearch } from '@/core/context/useSearch'
 
@@ -99,6 +104,19 @@ function CatalogoPage() {
           )
         })
   // ===== G1-MAR · Marca · fin (estado) =====
+
+  // ===== G1-PRE · Presentaciones · inicio (estado) =====
+  const {
+    presentaciones,
+    isLoading: isLoadingPresentaciones,
+    error: errorPresentaciones,
+    isEmpty: isEmptyPresentaciones,
+    registrarPresentacion,
+    cargarPresentacionParaEdicion,
+    editarPresentacion,
+  } = usePresentaciones()
+  const [presentacionEditando, setPresentacionEditando] = useState(null)
+  // ===== G1-PRE · Presentaciones · fin (estado) =====
 
   const productosFiltrados = productosPorMarca.filter((producto) => {
     if (!termino) return true
@@ -229,7 +247,25 @@ function CatalogoPage() {
         </div>
       ) : null}
 
-      <PresentacionesTabla />
+      {/* ===== G1-PRE · Presentaciones · inicio (vista) ===== */}
+      <PresentacionesTabla
+        presentaciones={presentaciones}
+        isLoading={isLoadingPresentaciones}
+        error={errorPresentaciones}
+        isEmpty={isEmptyPresentaciones}
+        onEditarPresentacion={setPresentacionEditando}
+        presentacionEditandoId={presentacionEditando?.id ?? null}
+      />
+
+      <PresentacionEditarForm
+        presentacionSeleccionada={presentacionEditando}
+        onCargarPresentacion={cargarPresentacionParaEdicion}
+        onGuardarPresentacion={editarPresentacion}
+        onCancelar={() => setPresentacionEditando(null)}
+      />
+
+      <PresentacionForm onCrearPresentacion={registrarPresentacion} />
+      {/* ===== G1-PRE · Presentaciones · fin (vista) ===== */}
     </section>
   )
 }
