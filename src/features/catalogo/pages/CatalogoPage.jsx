@@ -278,7 +278,7 @@ function CatalogoPage() {
         error={errorPresentaciones}
         isEmpty={isEmptyPresentaciones}
         onEditarPresentacion={(item) => setPresentacionEnEdicion(item)}
-        presentacionEditandoId={presentacionEnEdicion?.id ?? null}
+        presentacionEditandoId={presentacionEnEdicion?.id ?? null }
       />
       {/* ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · fin (vista) ===== */}
     </section>
