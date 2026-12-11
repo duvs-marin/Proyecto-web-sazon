@@ -61,7 +61,11 @@ function ProductForm({
       presentacionGramos: productoAEditar.presentacionGramos
         ? String(productoAEditar.presentacionGramos)
         : '500',
-      imagen: typeof productoAEditar.imagen === 'string' ? productoAEditar.imagen : '',
+      imagen:
+        typeof productoAEditar.imagen === 'string' &&
+        productoAEditar.imagen.startsWith('http')
+          ? productoAEditar.imagen
+          : '',
       descripcion: productoAEditar.descripcion || '',
     })
     setErrores({})
