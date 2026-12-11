@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import PresentacionesTabla from '@/features/catalogo/components/PresentacionesTabla'
-// ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · inicio (imports) =====
+// ===== G1-PRE · Presentaciones · inicio (imports) =====
 import PresentacionForm from '@/features/catalogo/components/PresentacionForm'
 import PresentacionEditarForm from '@/features/catalogo/components/PresentacionEditarForm'
 import { usePresentaciones } from '@/features/catalogo/hooks/usePresentaciones'
-// ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · fin (imports) =====
+// ===== G1-PRE · Presentaciones · fin (imports) =====
 import ProductCard from '@/features/catalogo/components/ProductCard'
 // ===== G1-PRO · CRUD Producto · inicio (imports) =====
 import ProductForm from '@/features/catalogo/components/ProductForm'
+import productFormStyles from '@/features/catalogo/components/ProductForm.module.css'
 // ===== G1-PRO · CRUD Producto · fin (imports) =====
 import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
 // ===== G1-CAT · Categorías · inicio (imports) =====
@@ -52,6 +53,7 @@ function CatalogoPage() {
     }
   }
   // ===== G1-PRO · CRUD Producto · fin (estado) =====
+
   const { terminoBusqueda = '' } = useSearch()
   const termino = normalizarTexto(terminoBusqueda)
 
@@ -59,13 +61,31 @@ function CatalogoPage() {
   const {
     categorias,
     isLoading: isLoadingCategorias,
+    isCreating: isCreatingCategoria,
     error: errorCategorias,
     isEmpty: isEmptyCategorias,
+    categoriaSeleccionadaId,
+    categoriaDetalle,
+    isLoadingDetalle: isLoadingDetalleCategoria,
+    errorDetalle: errorDetalleCategoria,
+    crearCategoria,
+    consultarCategoriaPorId,
+    limpiarDetalle: limpiarDetalleCategoria,
   } = useCategorias()
+
+  const siguienteIdCategoria =
+    (categorias || []).reduce((max, c) => Math.max(max, Number(c.idCategoria) || 0), 0) + 1
   // ===== G1-CAT · Categorías · fin (estado) =====
 
   // ===== G1-MAR · Marca · inicio (estado) =====
-  const { marcas, cargandoMarcas, errorMarcas } = useMarcas()
+  const {
+    marcas,
+    cargandoMarcas,
+    errorMarcas,
+    crearMarca,
+    creandoMarca,
+    siguienteIdMarca,
+  } = useMarcas()
   const [marcaSeleccionada, setMarcaSeleccionada] = useState(null)
 
   const marcaActual = (marcas || []).find(
@@ -86,9 +106,9 @@ function CatalogoPage() {
         })
   // ===== G1-MAR · Marca · fin (estado) =====
 
-  // ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · inicio (estado) =====
+  // ===== G1-PRE · Presentaciones · inicio (estado) =====
   const {
-    presentaciones: listaPresentaciones,
+    presentaciones,
     isLoading: isLoadingPresentaciones,
     error: errorPresentaciones,
     isEmpty: isEmptyPresentaciones,
@@ -96,9 +116,9 @@ function CatalogoPage() {
     cargarPresentacionParaEdicion,
     editarPresentacion,
   } = usePresentaciones()
-  const [presentacionEnEdicion, setPresentacionEnEdicion] = useState(null)
+  const [presentacionEditando, setPresentacionEditando] = useState(null)
   const [mostrarFormPresentacion, setMostrarFormPresentacion] = useState(false)
-  // ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · fin (estado) =====
+  // ===== G1-PRE · Presentaciones · fin (estado) =====
 
   const productosFiltrados = productosPorMarca.filter((producto) => {
     if (!termino) return true
@@ -129,6 +149,17 @@ function CatalogoPage() {
     !termino && marcaSeleccionada !== null && productosFiltrados.length === 0
   const catalogoVacio = !termino && (!productos || productos.length === 0)
 
+  const botonAgregarPresentacion = (
+    <button
+      type="button"
+      onClick={() => setMostrarFormPresentacion((prev) => !prev)}
+      className={productFormStyles.openBtn}
+      aria-expanded={mostrarFormPresentacion}
+    >
+      {mostrarFormPresentacion ? '✕ Ocultar formulario' : '+ Agregar presentación'}
+    </button>
+  )
+
   return (
     <section className={styles.module} aria-labelledby="catalogo-titulo">
       <header className={styles.header}>
@@ -146,6 +177,7 @@ function CatalogoPage() {
         productoAEditar={productoEditando}
         onActualizarProducto={editarProducto}
         onCancelarEdicion={() => setProductoEditando(null)}
+        accionSecundaria={botonAgregarPresentacion}
       />
       {/* ===== G1-PRO · CRUD Producto · fin (vista) ===== */}
 
@@ -157,6 +189,9 @@ function CatalogoPage() {
           onSeleccionarMarca={setMarcaSeleccionada}
           cargando={cargandoMarcas}
           error={errorMarcas}
+          onCrearMarca={crearMarca}
+          siguienteId={siguienteIdMarca}
+          creando={creandoMarca}
         />
         {/* ===== G1-MAR · Marca · fin (vista) ===== */}
 
@@ -166,6 +201,15 @@ function CatalogoPage() {
           isLoading={isLoadingCategorias}
           error={errorCategorias}
           isEmpty={isEmptyCategorias}
+          onCrearCategoria={crearCategoria}
+          siguienteId={siguienteIdCategoria}
+          isCreating={isCreatingCategoria}
+          categoriaSeleccionadaId={categoriaSeleccionadaId}
+          categoriaDetalle={categoriaDetalle}
+          isLoadingDetalle={isLoadingDetalleCategoria}
+          errorDetalle={errorDetalleCategoria}
+          onSeleccionarCategoria={consultarCategoriaPorId}
+          onCerrarDetalle={limpiarDetalleCategoria}
         />
         {/* ===== G1-CAT · Categorías · fin (vista) ===== */}
       </div>
@@ -217,38 +261,27 @@ function CatalogoPage() {
         </div>
       ) : null}
 
-      {/* ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · inicio (vista) ===== */}
-      <PresentacionEditarForm
-        presentacionSeleccionada={presentacionEnEdicion}
-        onCargarPresentacion={cargarPresentacionParaEdicion}
-        onGuardarPresentacion={editarPresentacion}
-        onCancelar={() => setPresentacionEnEdicion(null)}
-      />
-
-      <div className={styles.presentacionesToolbar}>
-        <button
-          type="button"
-          onClick={() => setMostrarFormPresentacion((prev) => !prev)}
-          className={styles.btnAgregarPresentacion}
-          aria-expanded={mostrarFormPresentacion}
-        >
-          {mostrarFormPresentacion ? 'Ocultar formulario' : 'Agregar presentación'}
-        </button>
-      </div>
-
+      {/* ===== G1-PRE · Presentaciones · inicio (vista) ===== */}
       {mostrarFormPresentacion ? (
         <PresentacionForm onCrearPresentacion={registrarPresentacion} />
       ) : null}
 
       <PresentacionesTabla
-        presentaciones={listaPresentaciones}
+        presentaciones={presentaciones}
         isLoading={isLoadingPresentaciones}
         error={errorPresentaciones}
         isEmpty={isEmptyPresentaciones}
-        onEditarPresentacion={(item) => setPresentacionEnEdicion(item)}
-        presentacionEditandoId={presentacionEnEdicion?.id ?? null}
+        onEditarPresentacion={setPresentacionEditando}
+        presentacionEditandoId={presentacionEditando?.id ?? null}
       />
-      {/* ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · fin (vista) ===== */}
+
+      <PresentacionEditarForm
+        presentacionSeleccionada={presentacionEditando}
+        onCargarPresentacion={cargarPresentacionParaEdicion}
+        onGuardarPresentacion={editarPresentacion}
+        onCancelar={() => setPresentacionEditando(null)}
+      />
+      {/* ===== G1-PRE · Presentaciones · fin (vista) ===== */}
     </section>
   )
 }
