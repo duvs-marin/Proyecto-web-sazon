@@ -97,6 +97,7 @@ function CatalogoPage() {
     editarPresentacion,
   } = usePresentaciones()
   const [presentacionEnEdicion, setPresentacionEnEdicion] = useState(null)
+  const [mostrarFormPresentacion, setMostrarFormPresentacion] = useState(false)
   // ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · fin (estado) =====
 
   // ===== G1-CAT · Categorías · inicio (filtro) =====
@@ -249,14 +250,27 @@ function CatalogoPage() {
       ) : null}
 
       {/* ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · inicio (vista) ===== */}
-      <PresentacionForm onCrearPresentacion={registrarPresentacion} />
-
       <PresentacionEditarForm
         presentacionSeleccionada={presentacionEnEdicion}
         onCargarPresentacion={cargarPresentacionParaEdicion}
         onGuardarPresentacion={editarPresentacion}
         onCancelar={() => setPresentacionEnEdicion(null)}
       />
+
+      <div className={styles.presentacionesToolbar}>
+        <button
+          type="button"
+          onClick={() => setMostrarFormPresentacion((prev) => !prev)}
+          className={styles.btnAgregarPresentacion}
+          aria-expanded={mostrarFormPresentacion}
+        >
+          {mostrarFormPresentacion ? 'Ocultar formulario' : 'Agregar presentación'}
+        </button>
+      </div>
+
+      {mostrarFormPresentacion ? (
+        <PresentacionForm onCrearPresentacion={registrarPresentacion} />
+      ) : null}
 
       <PresentacionesTabla
         presentaciones={listaPresentaciones}
