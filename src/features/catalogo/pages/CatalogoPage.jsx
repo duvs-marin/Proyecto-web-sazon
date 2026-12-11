@@ -13,6 +13,11 @@ import { useCategorias } from '@/features/catalogo/hooks/useCategorias'
 import MarcaFiltro from '@/features/catalogo/components/MarcaFiltro'
 import { useMarcas } from '@/features/catalogo/hooks/useMarcas'
 // ===== G1-MAR · Marca · fin (imports) =====
+// ===== G1-PRE · Presentaciones · inicio (imports) =====
+import PresentacionForm from '@/features/catalogo/components/PresentacionForm'
+import PresentacionEditarForm from '@/features/catalogo/components/PresentacionEditarForm'
+import { usePresentaciones } from '@/features/catalogo/hooks/usePresentaciones'
+// ===== G1-PRE · Presentaciones · fin (imports) =====
 import styles from './CatalogoPage.module.css'
 import { useSearch } from '@/core/context/useSearch'
 
@@ -47,6 +52,7 @@ function CatalogoPage() {
     }
   }
   // ===== G1-PRO · CRUD Producto · fin (estado) =====
+
   const { terminoBusqueda = '' } = useSearch()
   const termino = normalizarTexto(terminoBusqueda)
 
@@ -54,13 +60,31 @@ function CatalogoPage() {
   const {
     categorias,
     isLoading: isLoadingCategorias,
+    isCreating: isCreatingCategoria,
     error: errorCategorias,
     isEmpty: isEmptyCategorias,
+    categoriaSeleccionadaId,
+    categoriaDetalle,
+    isLoadingDetalle: isLoadingDetalleCategoria,
+    errorDetalle: errorDetalleCategoria,
+    crearCategoria,
+    consultarCategoriaPorId,
+    limpiarDetalle: limpiarDetalleCategoria,
   } = useCategorias()
+
+  const siguienteIdCategoria =
+    (categorias || []).reduce((max, c) => Math.max(max, Number(c.idCategoria) || 0), 0) + 1
   // ===== G1-CAT · Categorías · fin (estado) =====
 
   // ===== G1-MAR · Marca · inicio (estado) =====
-  const { marcas, cargandoMarcas, errorMarcas } = useMarcas()
+  const {
+    marcas,
+    cargandoMarcas,
+    errorMarcas,
+    crearMarca,
+    creandoMarca,
+    siguienteIdMarca,
+  } = useMarcas()
   const [marcaSeleccionada, setMarcaSeleccionada] = useState(null)
 
   const marcaActual = (marcas || []).find(
@@ -80,6 +104,19 @@ function CatalogoPage() {
           )
         })
   // ===== G1-MAR · Marca · fin (estado) =====
+
+  // ===== G1-PRE · Presentaciones · inicio (estado) =====
+  const {
+    presentaciones,
+    isLoading: isLoadingPresentaciones,
+    error: errorPresentaciones,
+    isEmpty: isEmptyPresentaciones,
+    registrarPresentacion,
+    cargarPresentacionParaEdicion,
+    editarPresentacion,
+  } = usePresentaciones()
+  const [presentacionEditando, setPresentacionEditando] = useState(null)
+  // ===== G1-PRE · Presentaciones · fin (estado) =====
 
   const productosFiltrados = productosPorMarca.filter((producto) => {
     if (!termino) return true
@@ -138,6 +175,9 @@ function CatalogoPage() {
           onSeleccionarMarca={setMarcaSeleccionada}
           cargando={cargandoMarcas}
           error={errorMarcas}
+          onCrearMarca={crearMarca}
+          siguienteId={siguienteIdMarca}
+          creando={creandoMarca}
         />
         {/* ===== G1-MAR · Marca · fin (vista) ===== */}
 
@@ -147,6 +187,15 @@ function CatalogoPage() {
           isLoading={isLoadingCategorias}
           error={errorCategorias}
           isEmpty={isEmptyCategorias}
+          onCrearCategoria={crearCategoria}
+          siguienteId={siguienteIdCategoria}
+          isCreating={isCreatingCategoria}
+          categoriaSeleccionadaId={categoriaSeleccionadaId}
+          categoriaDetalle={categoriaDetalle}
+          isLoadingDetalle={isLoadingDetalleCategoria}
+          errorDetalle={errorDetalleCategoria}
+          onSeleccionarCategoria={consultarCategoriaPorId}
+          onCerrarDetalle={limpiarDetalleCategoria}
         />
         {/* ===== G1-CAT · Categorías · fin (vista) ===== */}
       </div>
@@ -198,7 +247,25 @@ function CatalogoPage() {
         </div>
       ) : null}
 
-      <PresentacionesTabla />
+      {/* ===== G1-PRE · Presentaciones · inicio (vista) ===== */}
+      <PresentacionesTabla
+        presentaciones={presentaciones}
+        isLoading={isLoadingPresentaciones}
+        error={errorPresentaciones}
+        isEmpty={isEmptyPresentaciones}
+        onEditarPresentacion={setPresentacionEditando}
+        presentacionEditandoId={presentacionEditando?.id ?? null}
+      />
+
+      <PresentacionEditarForm
+        presentacionSeleccionada={presentacionEditando}
+        onCargarPresentacion={cargarPresentacionParaEdicion}
+        onGuardarPresentacion={editarPresentacion}
+        onCancelar={() => setPresentacionEditando(null)}
+      />
+
+      <PresentacionForm onCrearPresentacion={registrarPresentacion} />
+      {/* ===== G1-PRE · Presentaciones · fin (vista) ===== */}
     </section>
   )
 }
