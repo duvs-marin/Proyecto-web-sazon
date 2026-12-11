@@ -41,11 +41,30 @@ export function useCatalogo() {
     return productoCreado
   }
 
+  const editarProducto = async (id, datosProducto) => {
+    const productoActualizado = await catalogoService.actualizarProducto(id, datosProducto)
+    setProductos((prevProductos) =>
+      prevProductos.map((item) =>
+        String(item.id) === String(id) ? productoActualizado : item,
+      ),
+    )
+    return productoActualizado
+  }
+
+  const borrarProducto = async (id) => {
+    await catalogoService.eliminarProducto(id)
+    setProductos((prevProductos) =>
+      prevProductos.filter((item) => String(item.id) !== String(id)),
+    )
+  }
+
   return {
     productos,
     isLoading,
     error,
     isEmpty: !isLoading && !error && productos.length === 0,
     agregarProducto,
+    editarProducto,
+    borrarProducto,
   }
 }
