@@ -47,6 +47,7 @@ function CatalogoPage() {
     }
   }
   // ===== G1-PRO · CRUD Producto · fin (estado) =====
+
   const { terminoBusqueda = '' } = useSearch()
   const termino = normalizarTexto(terminoBusqueda)
 
@@ -54,13 +55,31 @@ function CatalogoPage() {
   const {
     categorias,
     isLoading: isLoadingCategorias,
+    isCreating: isCreatingCategoria,
     error: errorCategorias,
     isEmpty: isEmptyCategorias,
+    categoriaSeleccionadaId,
+    categoriaDetalle,
+    isLoadingDetalle: isLoadingDetalleCategoria,
+    errorDetalle: errorDetalleCategoria,
+    crearCategoria,
+    consultarCategoriaPorId,
+    limpiarDetalle: limpiarDetalleCategoria,
   } = useCategorias()
+
+  const siguienteIdCategoria =
+    (categorias || []).reduce((max, c) => Math.max(max, Number(c.idCategoria) || 0), 0) + 1
   // ===== G1-CAT · Categorías · fin (estado) =====
 
   // ===== G1-MAR · Marca · inicio (estado) =====
-  const { marcas, cargandoMarcas, errorMarcas } = useMarcas()
+  const {
+    marcas,
+    cargandoMarcas,
+    errorMarcas,
+    crearMarca,
+    creandoMarca,
+    siguienteIdMarca,
+  } = useMarcas()
   const [marcaSeleccionada, setMarcaSeleccionada] = useState(null)
 
   const marcaActual = (marcas || []).find(
@@ -138,6 +157,9 @@ function CatalogoPage() {
           onSeleccionarMarca={setMarcaSeleccionada}
           cargando={cargandoMarcas}
           error={errorMarcas}
+          onCrearMarca={crearMarca}
+          siguienteId={siguienteIdMarca}
+          creando={creandoMarca}
         />
         {/* ===== G1-MAR · Marca · fin (vista) ===== */}
 
@@ -147,6 +169,15 @@ function CatalogoPage() {
           isLoading={isLoadingCategorias}
           error={errorCategorias}
           isEmpty={isEmptyCategorias}
+          onCrearCategoria={crearCategoria}
+          siguienteId={siguienteIdCategoria}
+          isCreating={isCreatingCategoria}
+          categoriaSeleccionadaId={categoriaSeleccionadaId}
+          categoriaDetalle={categoriaDetalle}
+          isLoadingDetalle={isLoadingDetalleCategoria}
+          errorDetalle={errorDetalleCategoria}
+          onSeleccionarCategoria={consultarCategoriaPorId}
+          onCerrarDetalle={limpiarDetalleCategoria}
         />
         {/* ===== G1-CAT · Categorías · fin (vista) ===== */}
       </div>
